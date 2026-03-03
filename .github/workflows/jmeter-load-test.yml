@@ -35,9 +35,8 @@ jobs:
           chmod +x scripts/run.sh
           TPS=${{ github.event.inputs.tps || 10 }}
           DURATION=${{ github.event.inputs.duration || 60 }}
-
           ./apache-jmeter-5.5/bin/jmeter -v
-          scripts/run.sh $TPS $DURATION
+          JMETER_CMD=./apache-jmeter-5.5/bin/jmeter scripts/run.sh $TPS $DURATION
 
       - name: Upload Report
         uses: actions/upload-artifact@v4
