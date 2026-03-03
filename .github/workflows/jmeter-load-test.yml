@@ -1,0 +1,46 @@
+name: JMeter Load Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      tps:
+        description: "TPS"
+        required: false
+        default: "10"
+      duration:
+        description: "Duration (seconds)"
+        required: false
+        default: "60"
+
+  schedule:
+    - cron: "*/6 * * * *"
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install JMeter
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-11-jdk wget
+          wget https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.5.tgz
+          tar -xzf apache-jmeter-5.5.tgz
+
+      - name: Run Test
+        run: |
+          chmod +x scripts/run.sh
+          TPS=${{ github.event.inputs.tps || 10 }}
+          DURATION=${{ github.event.inputs.duration || 60 }}
+
+          ./apache-jmeter-5.5/bin/jmeter -v
+          scripts/run.sh $TPS $DURATION
+
+      - name: Upload Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-report
+          path: report-*/html
